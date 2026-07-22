@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>¿Genera o rompe confianza?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FBF8F2;
+    --card:#FEFCF8;
+    --ink:#28241F;
+    --ink-soft:#6E655A;
+    --line:#EAE1D3;
+    --line-strong:#DBCFBC;
+    --accent:#4A3F6B;
+    --accent-soft:#EDE9F2;
+    --genera:#5C8A6A;
+    --genera-bg:#EAF1EB;
+    --matiz:#C98A2E;
+    --matiz-bg:#F7EEDC;
+    --rompe:#BB5340;
+    --rompe-bg:#F6E6E1;
+    --shadow:0 1px 2px rgba(40,36,31,.04), 0 10px 34px rgba(40,36,31,.07);
+    --r:18px;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0; min-height:100vh;
+    background:
+      radial-gradient(1100px 560px at 88% -12%, #F3EDE1 0%, transparent 58%),
+      var(--paper);
+    color:var(--ink);
+    font-family:'Instrument Sans', system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    font-size:16px; line-height:1.55; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:720px; margin:0 auto; padding:clamp(20px,4vw,44px) clamp(16px,4vw,32px) 72px;}
+
+  .eyebrow{font-size:12px; letter-spacing:.16em; text-transform:uppercase; color:var(--accent); font-weight:600; margin:0 0 12px; display:flex; align-items:center; gap:10px;}
+  .eyebrow::before{content:""; width:26px; height:1.5px; background:var(--accent); opacity:.55;}
+
+  h1{font-family:'Fraunces',Georgia,serif; font-weight:500; font-size:clamp(2rem,5.4vw,3.1rem); line-height:1.03; letter-spacing:-.015em; margin:0 0 16px;}
+  h1 em{font-style:italic; color:var(--genera);}
+  h1 .b{color:var(--rompe); font-style:italic;}
+  .lede{color:var(--ink-soft); font-size:clamp(1rem,1.6vw,1.1rem); max-width:56ch; margin:0 0 10px;}
+  .lede strong{color:var(--ink); font-weight:600;}
+
+  .btn{font-family:'Instrument Sans',sans-serif; font-size:1rem; font-weight:600; padding:14px 26px; border-radius:13px; border:1.5px solid var(--accent); background:var(--accent); color:#fff; cursor:pointer; transition:transform .1s, box-shadow .15s, background .15s, opacity .15s; box-shadow:0 6px 20px rgba(74,63,107,.22);}
+  .btn:hover{transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn-ghost{background:transparent; color:var(--accent); box-shadow:none;}
+  .btn-ghost:hover{background:var(--accent-soft);}
+
+  /* screens */
+  .screen{display:none;}
+  .screen.active{display:block; animation:fade .4s ease both;}
+  @keyframes fade{from{opacity:0; transform:translateY(10px);} to{opacity:1; transform:none;}}
+
+  /* intro */
+  .intro-actions{margin-top:26px;}
+  .intro-note{margin-top:22px; padding:16px 18px; background:var(--accent-soft); border-radius:12px; color:var(--ink); font-size:.92rem;}
+  .intro-note b{color:var(--accent);}
+
+  /* progress */
+  .progress{display:flex; align-items:center; gap:14px; margin-bottom:22px;}
+  .p-track{flex:1; height:7px; background:#EDE6DA; border-radius:5px; overflow:hidden;}
+  .p-fill{height:100%; width:0; background:var(--accent); border-radius:5px; transition:width .4s ease;}
+  .p-count{font-size:.82rem; color:var(--ink-soft); font-weight:600; white-space:nowrap; font-variant-numeric:tabular-nums;}
+
+  /* card */
+  .qcard{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); padding:clamp(24px,4vw,36px);}
+  .q-kicker{font-size:11px; letter-spacing:.14em; text-transform:uppercase; color:var(--ink-soft); font-weight:600; margin:0 0 14px;}
+  .q-text{font-family:'Fraunces',Georgia,serif; font-weight:400; font-size:clamp(1.35rem,3.4vw,1.7rem); line-height:1.28; letter-spacing:-.01em; margin:0 0 26px;}
+  .q-text::before{content:"“"; color:var(--line-strong); font-size:1.4em; line-height:0; vertical-align:-.35em; margin-right:.06em;}
+  .q-text::after{content:"”"; color:var(--line-strong); font-size:1.4em; line-height:0; vertical-align:-.55em; margin-left:.04em;}
+
+  .choices{display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px;}
+  .choice{font-family:'Instrument Sans',sans-serif; font-weight:600; font-size:.95rem; padding:16px 8px; border-radius:13px; border:1.5px solid var(--line-strong); background:#fff; color:var(--ink); cursor:pointer; transition:border-color .15s, background .15s, color .15s, transform .08s; line-height:1.2;}
+  .choice small{display:block; font-weight:400; font-size:.72rem; color:var(--ink-soft); margin-top:3px;}
+  .choice:hover{border-color:var(--accent); transform:translateY(-1px);}
+  .choice[data-v="genera"]:hover{border-color:var(--genera);}
+  .choice[data-v="rompe"]:hover{border-color:var(--rompe);}
+  .choice[data-v="matiz"]:hover{border-color:var(--matiz);}
+  .choice.picked{color:#fff;}
+  .choice.picked small{color:rgba(255,255,255,.85);}
+  .choice.picked[data-v="genera"]{background:var(--genera); border-color:var(--genera);}
+  .choice.picked[data-v="rompe"]{background:var(--rompe); border-color:var(--rompe);}
+  .choice.picked[data-v="matiz"]{background:var(--matiz); border-color:var(--matiz);}
+  .choices.locked .choice:not(.picked){opacity:.45;}
+  .choices.locked .choice{cursor:default; transform:none;}
+
+  /* reveal */
+  .reveal{display:none; margin-top:24px; padding-top:22px; border-top:1px dashed var(--line-strong);}
+  .reveal.show{display:block; animation:fade .35s ease both;}
+  .r-verdict{display:flex; align-items:center; gap:11px; margin:0 0 12px;}
+  .r-badge{font-size:12px; letter-spacing:.08em; text-transform:uppercase; font-weight:600; padding:6px 13px; border-radius:999px;}
+  .r-badge[data-t="genera"]{background:var(--genera-bg); color:var(--genera);}
+  .r-badge[data-t="rompe"]{background:var(--rompe-bg); color:var(--rompe);}
+  .r-badge[data-t="matiz"]{background:var(--matiz-bg); color:var(--matiz);}
+  .r-mech{font-size:.9rem; font-weight:600; color:var(--ink); font-style:italic; font-family:'Fraunces',Georgia,serif;}
+  .r-reaction{font-size:.88rem; color:var(--ink-soft); margin:0 0 12px;}
+  .r-explain{margin:0 0 16px; color:var(--ink);}
+  .r-debate{background:var(--accent-soft); border-radius:12px; padding:15px 17px;}
+  .r-debate .k{font-size:11px; letter-spacing:.12em; text-transform:uppercase; font-weight:600; color:var(--accent); margin:0 0 5px;}
+  .r-debate .q{font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:1.1rem; margin:0; color:var(--ink);}
+  .r-next{margin-top:20px; text-align:right;}
+
+  /* síntesis */
+  .synth-head h2{font-family:'Fraunces',Georgia,serif; font-weight:500; font-size:clamp(1.7rem,4vw,2.3rem); letter-spacing:-.01em; margin:0 0 12px;}
+  .synth-head p{color:var(--ink-soft); max-width:58ch; margin:0 0 26px;}
+  .panel{background:var(--card); border:1px solid var(--line); border-radius:var(--r); box-shadow:var(--shadow); padding:clamp(22px,3.5vw,30px); margin-bottom:20px;}
+  .panel h3{font-family:'Fraunces',Georgia,serif; font-weight:500; font-size:1.3rem; margin:0 0 4px;}
+  .panel .psub{color:var(--ink-soft); font-size:.9rem; margin:0 0 18px;}
+  .panel.build{border-top:5px solid var(--genera);}
+  .principles{list-style:none; padding:0; margin:0; display:grid; gap:11px;}
+  .principles li{display:flex; gap:12px; align-items:flex-start; font-size:.98rem;}
+  .principles li .dot{flex:none; width:9px; height:9px; border-radius:50%; background:var(--genera); margin-top:8px;}
+  .principles li b{font-weight:600;}
+  .inverse{margin:18px 0 0; color:var(--ink-soft); font-size:.92rem;}
+
+  .lens{display:grid; gap:16px;}
+  .lens .item{border-left:3px solid var(--line-strong); padding-left:15px;}
+  .lens .item .t{font-weight:600; margin:0 0 3px;}
+  .lens .item .d{color:var(--ink-soft); font-size:.92rem; margin:0;}
+
+  .closing{background:var(--accent-soft); border-radius:var(--r); padding:24px clamp(20px,3vw,28px); text-align:center;}
+  .closing .k{font-size:11px; letter-spacing:.14em; text-transform:uppercase; font-weight:600; color:var(--accent); margin:0 0 8px;}
+  .closing .q{font-family:'Fraunces',Georgia,serif; font-style:italic; font-size:clamp(1.2rem,3vw,1.5rem); margin:0; color:var(--ink);}
+
+  .synth-actions{display:flex; flex-wrap:wrap; gap:12px; justify-content:center; margin-top:24px;}
+
+  footer.foot{margin-top:40px; padding-top:16px; border-top:1px solid var(--line); color:var(--ink-soft); font-size:.8rem;}
+
+  @media (max-width:480px){
+    .choices{grid-template-columns:1fr; }
+    .choice{display:flex; align-items:center; justify-content:space-between; text-align:left; padding:14px 16px;}
+    .choice small{margin-top:0;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{animation-duration:.001ms !important; transition-duration:.001ms !important;}
+  }
+  @media print{
+    .progress,.choices,.r-next,.synth-actions,footer.foot,.intro-actions{display:none !important;}
+    body{background:#fff;}
+    .screen{display:block !important;}
+    .reveal{display:block !important;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- INTRO -->
+  <section class="screen active" id="intro">
+    <p class="eyebrow">Actividad · Comunicación que genera confianza</p>
+    <h1>¿<em>Genera</em> o <span class="b">rompe</span> confianza?</h1>
+    <p class="lede">La confianza no se construye con grandes discursos, sino en <strong>gestos pequeños</strong> al comunicar. Vamos a mirar situaciones de la vida comunitaria y a decidir: esta forma de comunicar, ¿construye confianza o la erosiona?</p>
+    <p class="lede">No es un test. Lo interesante no son los casos obvios, sino <strong>los que dan debate</strong>: ahí es donde se ven los criterios.</p>
+    <div class="intro-actions">
+      <button class="btn" id="startBtn">Empezar</button>
+    </div>
+    <div class="intro-note">
+      <b>Para dinamizar en grupo:</b> proyecta cada caso, que voten a mano alzada <i>genera / depende / rompe</i>, y solo entonces revela la lectura y abre el debate con la pregunta. En individual, cada una avanza a su ritmo.
+    </div>
+  </section>
+
+  <!-- CARDS -->
+  <section class="screen" id="cards">
+    <div class="progress">
+      <div class="p-track"><div class="p-fill" id="pFill"></div></div>
+      <span class="p-count" id="pCount">Caso 1 de 14</span>
+    </div>
+
+    <article class="qcard">
+      <p class="q-kicker" id="qKicker">Situación</p>
+      <p class="q-text" id="qText"></p>
+
+      <div class="choices" id="choices">
+        <button class="choice" data-v="genera">Genera<small>confianza</small></button>
+        <button class="choice" data-v="matiz">Depende<small>según cómo</small></button>
+        <button class="choice" data-v="rompe">La rompe<small>la erosiona</small></button>
+      </div>
+
+      <div class="reveal" id="reveal">
+        <div class="r-verdict">
+          <span class="r-badge" id="rBadge"></span>
+          <span class="r-mech" id="rMech"></span>
+        </div>
+        <p class="r-reaction" id="rReaction"></p>
+        <p class="r-explain" id="rExplain"></p>
+        <div class="r-debate">
+          <p class="k">Para debatir</p>
+          <p class="q" id="rDebate"></p>
+        </div>
+        <div class="r-next">
+          <button class="btn" id="nextBtn">Siguiente caso</button>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- SÍNTESIS -->
+  <section class="screen" id="synth">
+    <div class="synth-head">
+      <p class="eyebrow">Lo que habéis descubierto</p>
+      <h2>Lo que genera confianza</h2>
+      <p>Ninguno de estos gestos es grande. Todos son formas concretas de comunicar. La confianza se construye —y se rompe— en estos detalles.</p>
+    </div>
+
+    <div class="panel build">
+      <h3>Diez gestos que la construyen</h3>
+      <p class="psub">Los criterios que han ido apareciendo en los casos.</p>
+      <ul class="principles" id="principlesList"></ul>
+      <p class="inverse">Y casi siempre, <b>romper la confianza es hacer lo contrario de esto</b>: guardar silencios opacos, prometer y no cumplir, decir una cosa y hacer otra, o hablar de la persona en vez de con la persona.</p>
+    </div>
+
+    <div class="panel">
+      <h3>Dos lentes para ordenarlo</h3>
+      <p class="psub">Marcos reconocidos, por si os sirven para nombrar lo que ya habéis visto.</p>
+      <div class="lens">
+        <div class="item">
+          <p class="t">La ecuación de la confianza</p>
+          <p class="d">Credibilidad + Fiabilidad + Cercanía, dividido entre el interés propio. Cuanto más se percibe que buscas lo tuyo, más baja la confianza aunque lo demás sea alto.</p>
+        </div>
+        <div class="item">
+          <p class="t">BRAVING (Brené Brown)</p>
+          <p class="d">Siete ingredientes: límites, fiabilidad, responsabilidad de los propios errores, discreción, integridad, no-juicio y generosidad al interpretar al otro.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="closing">
+      <p class="k">Para llevarme</p>
+      <p class="q">De todos estos gestos, ¿cuál quiero cuidar más esta semana —conmigo y en mi comunidad—?</p>
+    </div>
+
+    <div class="synth-actions">
+      <button class="btn" onclick="window.print()">Imprimir / Guardar PDF</button>
+      <button class="btn btn-ghost" id="restartBtn">Volver a empezar</button>
+    </div>
+  </section>
+
+  <footer class="foot">¿Genera o rompe confianza? · Actividad de formación en comunicación interna.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var CASES = [
+    { t:"Una hermana te confía algo personal en privado y días después lo oyes comentado en el grupo.",
+      tipo:"rompe", mech:"Confidencialidad",
+      ex:"Lo que se recibe en confianza y acaba circulando enseña a la comunidad que aquí no se puede compartir sin riesgo. La confianza tarda meses en construirse y se rompe con una sola filtración.",
+      q:"¿Dónde está la línea entre compartir «por su bien» y traicionar una confianza?" },
+
+    { t:"La superiora reconoce ante toda la comunidad que se equivocó en una decisión.",
+      tipo:"genera", mech:"Reconocer el error",
+      ex:"La vulnerabilidad de quien lidera da permiso a las demás para ser honestas. Reconocer un error no debilita la autoridad: la hace creíble.",
+      q:"¿Por qué nos cuesta tanto admitir un error ante quienes acompañamos o dirigimos?" },
+
+    { t:"Se toma una decisión importante para la comunidad y nadie explica el porqué.",
+      tipo:"rompe", mech:"Transparencia",
+      ex:"El silencio sobre el «por qué» se llena de interpretaciones, casi siempre peores que la razón real. Explicar los motivos no es debilidad: es respeto.",
+      q:"¿Qué información «no hace falta dar», y cuál sí, aunque incomode?" },
+
+    { t:"Para no herir, se suaviza tanto un mensaje difícil que la persona no llega a entender que hay un problema.",
+      tipo:"matiz", mech:"Honestidad con cuidado",
+      ex:"Parece cuidado, pero puede ser una forma amable de no decir la verdad. A medio plazo la persona se siente engañada al descubrir lo que nadie le dijo a tiempo.",
+      q:"¿Cuidado o falta de verdad? ¿Se puede ser honesta y suave a la vez?" },
+
+    { t:"Alguien dice «hablamos luego de esto» y ese «luego» nunca llega.",
+      tipo:"rompe", mech:"Fiabilidad",
+      ex:"Las pequeñas palabras incumplidas erosionan más de lo que parece: enseñan que lo que se dice no obliga. La confianza vive de la coherencia entre palabra y acción.",
+      q:"¿Cuántos «luego» incumplidos hacen falta para dejar de creer una palabra?" },
+
+    { t:"Una hermana, antes de opinar, pregunta y escucha de verdad cómo lo ven las demás.",
+      tipo:"genera", mech:"Escucha previa",
+      ex:"Escuchar antes de posicionarse comunica «tu mirada cuenta para la mía». Es lo contrario de escuchar solo para tener turno de respuesta.",
+      q:"¿Se nota la diferencia entre escuchar para entender y escuchar para responder?" },
+
+    { t:"En la reunión se decide algo distinto de lo que se había dicho en privado a cada una.",
+      tipo:"rompe", mech:"Coherencia",
+      ex:"El doble discurso —una versión en privado y otra en público— es de lo que más rápido destruye la confianza, porque hace que nadie sepa cuál es la verdadera.",
+      q:"¿Qué se pierde cuando se dice una cosa en privado y otra en el grupo?" },
+
+    { t:"Se pide la opinión de todas, pero al final se hace siempre lo que ya estaba decidido.",
+      tipo:"matiz", mech:"Participación real",
+      ex:"Consultar sin intención de escuchar puede erosionar más que no consultar: genera la sensación de que la participación es una fachada. Salvo que se explique con honestidad qué es negociable y qué no.",
+      q:"¿Es peor no preguntar, o preguntar sin intención de escuchar?" },
+
+    { t:"Quien recibió una queja vuelve a la persona y le cuenta qué se hizo con ella.",
+      tipo:"genera", mech:"Dar retorno",
+      ex:"Cerrar el círculo —que quien habló sepa qué pasó después— demuestra que hablar sirve para algo. Sin retorno, la gente deja de molestarse en decir las cosas.",
+      q:"¿Qué pasa en una comunidad cuando lo que se dice nunca tiene respuesta?" },
+
+    { t:"Ante un conflicto entre dos, una tercera habla con cada una por separado en lugar de reunirlas.",
+      tipo:"matiz", mech:"Hablar con, no de",
+      ex:"Puede ser mediación cuidadosa… o triangulación que alimenta el conflicto. La clave está en si acerca a las personas o las mantiene separadas gestionando la información.",
+      q:"¿Cuándo mediar se convierte en triangular?" },
+
+    { t:"Una responsable comparte el mérito de un logro y nombra a quienes trabajaron detrás.",
+      tipo:"genera", mech:"Reconocer a las demás",
+      ex:"Dar crédito en público comunica seguridad y justicia. Quien reconoce el trabajo ajeno gana autoridad moral; quien se lo apropia, la pierde en silencio.",
+      q:"¿Cómo cambia un equipo cuando el reconocimiento se reparte de verdad?" },
+
+    { t:"Alguien te escucha con el móvil en la mano, asintiendo pero sin mirarte.",
+      tipo:"rompe", mech:"Presencia",
+      ex:"El cuerpo comunica más que las palabras. La atención dividida dice «hay algo más importante que tú», por más que las palabras digan lo contrario.",
+      q:"¿Qué mensaje enviamos con dónde ponemos la mirada mientras el otro habla?" },
+
+    { t:"Una hermana dice claramente «esto no lo puedo asumir» en vez de aceptar y luego no cumplir.",
+      tipo:"genera", mech:"Claridad sobre los límites",
+      ex:"Un «no» honesto es más fiable que un «sí» dudoso. Poner límites con claridad protege la confianza, porque la palabra dada vuelve a valer.",
+      q:"¿Por qué un «no» claro puede generar más confianza que un «sí» a medias?" },
+
+    { t:"Se corrige a alguien delante de las demás, aunque sea con buena intención.",
+      tipo:"matiz", mech:"El cómo y el dónde",
+      ex:"El contenido puede ser justo, pero la forma pública puede vivirse como humillación. A veces lo que rompe la confianza no es la corrección, sino el escenario.",
+      q:"¿Cambia todo el «dónde» y el «cómo», aunque el fondo sea razonable?" }
+  ];
+
+  var PRINCIPLES = [
+    ["Transparencia","explicar el porqué de las decisiones."],
+    ["Confidencialidad","guardar lo que se confía."],
+    ["Coherencia","el mismo mensaje en privado y en público."],
+    ["Fiabilidad","cumplir lo que se promete, hasta lo pequeño."],
+    ["Reconocer el propio error","con humildad y a tiempo."],
+    ["Escucha previa","preguntar antes de decidir."],
+    ["Dar retorno","cerrar el círculo con quien habló."],
+    ["Reconocer a las demás","repartir el mérito."],
+    ["Presencia","atención plena, sin pantallas de por medio."],
+    ["Honestidad cuidada","decir la verdad sin herir, pero sin esconderla."]
+  ];
+
+  var TIPO_LABEL = { genera:"Genera confianza", rompe:"La rompe", matiz:"Depende" };
+
+  var idx = 0, total = CASES.length;
+
+  var screens = {
+    intro: document.getElementById('intro'),
+    cards: document.getElementById('cards'),
+    synth: document.getElementById('synth')
+  };
+  function show(name){
+    for(var k in screens){ screens[k].classList.toggle('active', k===name); }
+    window.scrollTo({top:0, behavior:'smooth'});
+  }
+
+  var qKicker = document.getElementById('qKicker');
+  var qText = document.getElementById('qText');
+  var choicesEl = document.getElementById('choices');
+  var choiceBtns = choicesEl.querySelectorAll('.choice');
+  var reveal = document.getElementById('reveal');
+  var rBadge = document.getElementById('rBadge');
+  var rMech = document.getElementById('rMech');
+  var rReaction = document.getElementById('rReaction');
+  var rExplain = document.getElementById('rExplain');
+  var rDebate = document.getElementById('rDebate');
+  var pFill = document.getElementById('pFill');
+  var pCount = document.getElementById('pCount');
+  var nextBtn = document.getElementById('nextBtn');
+
+  function loadCase(){
+    var c = CASES[idx];
+    qKicker.textContent = "Situación " + (idx+1);
+    qText.textContent = c.t;
+    reveal.classList.remove('show');
+    choicesEl.classList.remove('locked');
+    for(var i=0;i<choiceBtns.length;i++){ choiceBtns[i].classList.remove('picked'); }
+    pFill.style.width = ((idx)/total*100) + "%";
+    pCount.textContent = "Caso " + (idx+1) + " de " + total;
+    nextBtn.textContent = (idx === total-1) ? "Ver la síntesis" : "Siguiente caso";
+  }
+
+  function pick(v, btn){
+    if(choicesEl.classList.contains('locked')) return;
+    var c = CASES[idx];
+    choicesEl.classList.add('locked');
+    btn.classList.add('picked');
+
+    rBadge.textContent = TIPO_LABEL[c.tipo];
+    rBadge.setAttribute('data-t', c.tipo);
+    rMech.textContent = c.mech;
+    rExplain.textContent = c.ex;
+    rDebate.textContent = c.q;
+
+    var reaction;
+    if(c.tipo === 'matiz'){
+      reaction = "Este es de los casos sin respuesta única: el debate es justo el objetivo.";
+    } else if(v === c.tipo){
+      reaction = "Tu intuición coincide con la lectura más habitual.";
+    } else {
+      reaction = "La lectura más habitual apunta a otra dirección. Vale la pena hablarlo.";
+    }
+    rReaction.textContent = reaction;
+
+    pFill.style.width = ((idx+1)/total*100) + "%";
+    reveal.classList.add('show');
+  }
+
+  for(var i=0;i<choiceBtns.length;i++){
+    (function(btn){
+      btn.addEventListener('click', function(){ pick(btn.getAttribute('data-v'), btn); });
+    })(choiceBtns[i]);
+  }
+
+  nextBtn.addEventListener('click', function(){
+    if(idx === total-1){ buildSynth(); show('synth'); return; }
+    idx++;
+    loadCase();
+  });
+
+  function buildSynth(){
+    var list = document.getElementById('principlesList');
+    if(list.children.length) return;
+    PRINCIPLES.forEach(function(p){
+      var li = document.createElement('li');
+      li.innerHTML = '<span class="dot"></span><span><b>'+p[0]+':</b> '+p[1]+'</span>';
+      list.appendChild(li);
+    });
+  }
+
+  document.getElementById('startBtn').addEventListener('click', function(){
+    idx = 0; loadCase(); show('cards');
+  });
+  document.getElementById('restartBtn').addEventListener('click', function(){
+    idx = 0; loadCase(); show('cards');
+  });
+
+  loadCase();
+})();
+</script>
+</body>
+</html>
